@@ -98,9 +98,9 @@ function M.detect(buf, row, col, line, ft)
 	if commented then
 		return nil
 	end
-	local token = before:match("(var%s*%(%s*%-%-[%w_-]*)$")
+	local token = before:match("(var%s*%(%s*%-%-[%w_-]*)$") or before:match("(var%s*%(%s*)$")
 	if token then
-		local start = #before - #token + (token:find("%-%-") or 1) - 1
+		local start = token:find("%-%-") and (#before - #token + token:find("%-%-") - 1) or #before
 		local prefix = before:sub(start + 1)
 		local allowed = style
 			or (in_script and lexical_state(before:sub(1, start), true))
@@ -111,10 +111,11 @@ function M.detect(buf, row, col, line, ft)
 	end
 	if in_script then
 		local method = before:match("([%w_.]+%s*%(%s*[\"']%-%-[%w_-]*)$")
+			or before:match("([%w_.]+%s*%(%s*[\"'])$")
 		if
 			method and (method:match("getPropertyValue%s*%(") or method:match("setProperty%s*%("))
 		then
-			local prefix = method:match("(%-%-[%w_-]*)$")
+			local prefix = method:match("(%-%-[%w_-]*)$") or ""
 			return "css", #before - #prefix, prefix
 		end
 	end

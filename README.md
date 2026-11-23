@@ -28,7 +28,7 @@ Add this repository as a dependency of `saghen/blink.cmp`, then register the sou
 }
 ```
 
-The Source calls `setup()` automatically on first use. To configure it explicitly before blink.cmp initializes:
+The Source calls `setup()` automatically on first use. Typing `var(` in a supported style or quoted-string context triggers completion immediately; `--` is not required. The source inserts only the property name, so accepting `--accent` produces `var(--accent`. Outside supported syntax contexts it returns no candidates. To configure it explicitly before blink.cmp initializes:
 
 ```lua
 require('blink-css-vars').setup({

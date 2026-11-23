@@ -122,6 +122,29 @@ eq(detect(2, "vue")[1], "css")
 eq(detect(5, "vue")[1], "css")
 eq(detect(8, "vue")[1], "css")
 eq(detect(9, "vue")[1], "scss")
+for _, case in ipairs({
+	{ "color: var(", "css" },
+	{ '<div style="color: var(', "html" },
+	{ "const color = 'var(", "typescriptreact" },
+}) do
+	local kind, start, prefix = context.detect(buf, 0, #case[1], case[1], case[2])
+	eq(kind, "css")
+	eq(start, #case[1])
+	eq(prefix, "")
+end
+eq(
+	({ context.detect(buf, 1, #'<div style="color: var(', '<div style="color: var(', "vue") })[1],
+	"css"
+)
+eq(context.detect(buf, 0, #"const x = var(", "const x = var(", "typescriptreact"), nil)
+for _, method in ipairs({ "getPropertyValue", "setProperty" }) do
+	local line = "style." .. method .. "('"
+	local kind, start, prefix = context.detect(buf, 0, #line, line, "typescriptreact")
+	eq(kind, "css")
+	eq(start, #line)
+	eq(prefix, "")
+end
+eq(context.detect(buf, 0, #"/* var(", "/* var(", "css"), nil)
 eq(context.detect(buf, 0, 17, "const x = '--acc'", "typescript"), nil)
 for _, line in ipairs({
 	"const x = 'var(--acc)'",
@@ -288,6 +311,7 @@ index.dispose(filtered)
 plugin.setup({ debounce_ms = 20 })
 plugin.setup({ debounce_ms = 20 })
 local s = source.new({})
+assert(vim.tbl_contains(s:get_trigger_characters(), "("))
 local js = vim.api.nvim_create_buf(true, false)
 vim.api.nvim_buf_set_name(js, tmp .. "/src/app.tsx")
 vim.api.nvim_set_option_value("filetype", "typescriptreact", { buf = js })
@@ -310,6 +334,28 @@ for _, item in ipairs(response.items) do
 	end
 end
 assert(found and found.textEdit.newText == "--shared")
+local empty_line = "const color = 'var("
+local empty_response
+s:get_completions(
+	{ bufnr = js, pos = { row = 0, col = #empty_line }, line = empty_line },
+	function(data)
+		empty_response = data
+	end
+)
+wait(function()
+	return empty_response ~= nil
+end)
+local empty_item
+for _, item in ipairs(empty_response.items) do
+	if item.label == "--shared" then
+		empty_item = item
+		break
+	end
+end
+assert(empty_item)
+eq(empty_item.textEdit.range.start.character, #empty_line)
+eq(empty_item.textEdit.range["end"].character, #empty_line)
+eq(empty_line .. empty_item.textEdit.newText, "const color = 'var(--shared")
 local colored
 for _, item in ipairs(response.items) do
 	if item.label == "--vue-color" then

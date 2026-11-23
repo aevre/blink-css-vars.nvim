@@ -28,7 +28,7 @@
 }
 ```
 
-Source 首次使用时会自动调用 `setup()`。也可以在 blink.cmp 初始化前显式配置：
+Source 首次使用时会自动调用 `setup()`。在受支持的样式或字符串上下文中输入 `var(` 就会触发补全，不必先输入 `--`；接受候选只插入属性名，例如得到 `var(--accent`。无关语法位置不会提供候选。也可以在 blink.cmp 初始化前显式配置：
 
 ```lua
 require('blink-css-vars').setup({
