@@ -91,6 +91,7 @@ function source:get_completions(ctx, callback)
 				and color.resolve(variable.value, lookup)
 			items[#items + 1] = {
 				label = variable.name,
+				filterText = variable.name:sub(3),
 				data = hex and {
 					css_var_color = hex,
 					css_var_value = variable.value,

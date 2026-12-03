@@ -334,6 +334,7 @@ for _, item in ipairs(response.items) do
 	end
 end
 assert(found and found.textEdit.newText == "--shared")
+eq(found.filterText, "shared")
 local empty_line = "const color = 'var("
 local empty_response
 s:get_completions(
