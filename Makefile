@@ -1,4 +1,4 @@
-LUA_FILES := $(shell find lua plugin tests -name '*.lua')
+LUA_FILES := $(shell find lua plugin tests test -name '*.lua')
 NVIM_BIN ?= nvim
 
 .PHONY: fmt fmt-check lint test health check
@@ -12,7 +12,7 @@ fmt-check:
 lint:
 	selene $(LUA_FILES)
 
-test:
+test-legacy:
 	$(NVIM_BIN) --headless -u NONE --cmd 'set rtp^=.' -l tests/core.lua
 
 health:
@@ -20,3 +20,5 @@ health:
 
 check: fmt-check lint test health
 	git diff --check
+
+include ../plugin_test.mk
